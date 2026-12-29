@@ -51,6 +51,17 @@
 #profile .profile-reset button { color: var(--ink); }
 #profile .profile-status { min-height: 18px; margin: 5px 0 0; color: #55544f; font-size: 11px; }
 #profile a:focus-visible, #profile button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#profile.profile-ar { font-family: 'Amiri', 'Noto Naskh Arabic', serif; }
+#profile.profile-ar h1 { letter-spacing: 0; line-height: 1.15; font-size: clamp(52px, 8vw, 92px); }
+#profile.profile-ar .profile-summary-item span { line-height: 1.7; }
+#profile.profile-ar .profile-level > header { align-items: center; }
+#profile.profile-ar .profile-level-count { text-align: start; }
+#profile.profile-ar .profile-scores, #profile.profile-ar .profile-not-started { padding-inline-start: 30px; padding-left: 0; }
+#profile.profile-ar .profile-board-sample { direction: rtl; line-height: 1.7; }
+#profile.profile-ar .profile-board-actions { gap: 12px; }
+#profile.profile-ar .profile-backup-copy > p:last-child { line-height: 1.9; }
+#profile.profile-ar .profile-status { line-height: 1.7; }
+#profile .profile-board-actions a:focus-visible, #profile .profile-lesson:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 760px) {
   #profile .profile-header { align-items: flex-start; flex-direction: column; padding: 4px 0 27px; }
   #profile .profile-header .kicker { margin-bottom: 23px; }
