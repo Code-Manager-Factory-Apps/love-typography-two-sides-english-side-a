@@ -1,5 +1,5 @@
 import { fonts } from '../../shared/fonts.ts';
-import type { Level } from '../../shared/storage.ts';
+import type { Direction, Level } from '../../shared/storage.ts';
 
 export type Concept =
   | 'hierarchy'
@@ -24,6 +24,7 @@ export type Specimen = {
   title: string;
   concept: Concept;
   level: Level;
+  direction: Direction;
   fontId: string;
   weight: number;
   secondaryFontId?: string;
@@ -47,7 +48,12 @@ export type Specimen = {
       | 'pairing-editorial'
       | 'pairing-technical'
       | 'tabular'
-      | 'hanging';
+      | 'hanging'
+      | 'angled'
+      | 'vertical'
+      | 'radial'
+      | 'mirror'
+      | 'side-stack';
     kicker: string;
     headline: string;
     subline?: string;
@@ -58,7 +64,7 @@ export type Specimen = {
 
 export type ReadingLink = {
   id: string;
-  source: 'Typewolf' | 'Fonts In Use';
+  source: string;
   title: string;
   url: string;
   note: string;
@@ -79,6 +85,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Scale by Ratio',
     concept: 'hierarchy',
     level: 'Beginner',
+    direction: 'straight',
     fontId: 'Inter',
     weight: 700,
     creditName: 'Inter · Google Fonts',
@@ -101,6 +108,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Editorial Cascade',
     concept: 'hierarchy',
     level: 'Intermediate',
+    direction: 'cascade',
     fontId: 'DM Serif Display',
     weight: 400,
     creditName: 'DM Serif Display · Google Fonts',
@@ -122,6 +130,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Diagonal Pairings',
     concept: 'kerning',
     level: 'Beginner',
+    direction: 'straight',
     fontId: 'Playfair Display',
     weight: 700,
     creditName: 'Playfair Display · Google Fonts',
@@ -144,6 +153,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'All-Caps Tracking',
     concept: 'kerning',
     level: 'Intermediate',
+    direction: 'straight',
     fontId: 'Space Grotesk',
     weight: 700,
     creditName: 'Space Grotesk · Google Fonts',
@@ -165,6 +175,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Modular Column',
     concept: 'grid',
     level: 'Intermediate',
+    direction: 'straight',
     fontId: 'Work Sans',
     weight: 500,
     creditName: 'Work Sans · Google Fonts',
@@ -186,6 +197,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Swiss Baseline',
     concept: 'grid',
     level: 'Expert',
+    direction: 'straight',
     fontId: 'Source Sans 3',
     weight: 600,
     creditName: 'Source Sans 3 · Google Fonts',
@@ -208,6 +220,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Thick & Hairline',
     concept: 'contrast',
     level: 'Beginner',
+    direction: 'straight',
     fontId: 'Playfair Display',
     weight: 400,
     creditName: 'Playfair Display · Google Fonts',
@@ -229,6 +242,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Slab vs. Ink',
     concept: 'contrast',
     level: 'Intermediate',
+    direction: 'straight',
     fontId: 'Arvo',
     weight: 700,
     creditName: 'Arvo · Google Fonts',
@@ -250,6 +264,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Serif Meets UI',
     concept: 'pairing',
     level: 'Beginner',
+    direction: 'straight',
     fontId: 'Libre Baskerville',
     weight: 700,
     secondaryFontId: 'Inter',
@@ -273,6 +288,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Humanist & Mono',
     concept: 'pairing',
     level: 'Expert',
+    direction: 'straight',
     fontId: 'Lora',
     weight: 600,
     secondaryFontId: 'IBM Plex Mono',
@@ -297,6 +313,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Tabular Figures',
     concept: 'micro-typography',
     level: 'Expert',
+    direction: 'straight',
     fontId: 'Space Mono',
     weight: 700,
     creditName: 'Space Mono · Google Fonts',
@@ -318,6 +335,7 @@ export const SPECIMENS: readonly Specimen[] = [
     title: 'Hanging Quotes & Dashes',
     concept: 'micro-typography',
     level: 'Expert',
+    direction: 'straight',
     fontId: 'Roboto Slab',
     weight: 400,
     creditName: 'Roboto Slab · Google Fonts',
@@ -332,6 +350,118 @@ export const SPECIMENS: readonly Specimen[] = [
       headline: '“Type is a quiet art—until it isn’t.”',
       body: 'Use true em-dashes (—) for breaks and en-dashes (–) for numeric ranges.',
       meta: 'Hanging punctuation · 400',
+    },
+  },
+  {
+    id: 'angled-poster',
+    number: '13',
+    title: 'Diagonal Momentum',
+    concept: 'hierarchy',
+    level: 'Intermediate',
+    direction: 'angled',
+    fontId: 'Space Grotesk',
+    weight: 700,
+    creditName: 'Space Grotesk · Google Fonts',
+    creditUrl: catalogUrl('Space Grotesk'),
+    why: 'A controlled 10-degree tilt breaks horizontal stasis and drives the eye across poster headlines.',
+    surface: 'ink',
+    span: '6',
+    accentMark: true,
+    composition: {
+      kind: 'angled',
+      kicker: 'ANGLED AXIS · -10 DEG',
+      headline: 'MOTION IN PRINT',
+      subline: 'Keep tilts deliberate between 6° and 18° so words stay scannable.',
+      meta: 'Angled display · 700',
+    },
+  },
+  {
+    id: 'vertical-spine',
+    number: '14',
+    title: 'Book Spine Stack',
+    concept: 'grid',
+    level: 'Intermediate',
+    direction: 'vertical',
+    fontId: 'Libre Baskerville',
+    weight: 700,
+    creditName: 'Libre Baskerville · Google Fonts',
+    creditUrl: catalogUrl('Libre Baskerville'),
+    why: 'Stacked uppercase letters turn narrow margins and book spines into strong vertical landmarks.',
+    surface: 'paper',
+    span: '6',
+    composition: {
+      kind: 'vertical',
+      kicker: 'VERTICAL STACK',
+      headline: 'FOLIO',
+      subline: 'Best reserved for short words or numerals with generous tracking.',
+      meta: 'Vertical column · 700',
+    },
+  },
+  {
+    id: 'radial-seal',
+    number: '15',
+    title: 'Radial Emblem',
+    concept: 'contrast',
+    level: 'Expert',
+    direction: 'radial',
+    fontId: 'DM Serif Display',
+    weight: 400,
+    creditName: 'DM Serif Display · Google Fonts',
+    creditUrl: catalogUrl('DM Serif Display'),
+    why: 'Distributing characters along a circular perimeter frames seals, colophons, and stamps without box rules.',
+    surface: 'paper',
+    span: '5',
+    accentMark: true,
+    composition: {
+      kind: 'radial',
+      kicker: 'RADIAL PATH · 360°',
+      headline: 'PRESS · ARCHIVE · 2026',
+      subline: 'Circular setting balances weight evenly around a central focal point.',
+      meta: 'Radial seal · 400',
+    },
+  },
+  {
+    id: 'mirror-echo',
+    number: '16',
+    title: 'Mirror Symmetry',
+    concept: 'contrast',
+    level: 'Expert',
+    direction: 'mirror',
+    fontId: 'Playfair Display',
+    weight: 700,
+    creditName: 'Playfair Display · Google Fonts',
+    creditUrl: catalogUrl('Playfair Display'),
+    why: 'Reflected type pairs high-contrast letterforms with their inverted echo across a shared axis.',
+    surface: 'ink',
+    span: '7',
+    composition: {
+      kind: 'mirror',
+      kicker: 'SYMMETRIC AXIS',
+      headline: 'REFLECTION',
+      subline: 'Lower opacity on the reflected plane preserves immediate reading order.',
+      meta: 'Mirror axis · 700',
+    },
+  },
+  {
+    id: 'side-stack-axis',
+    number: '17',
+    title: 'Rotated Marginalia',
+    concept: 'pairing',
+    level: 'Intermediate',
+    direction: 'side-stack',
+    fontId: 'IBM Plex Mono',
+    weight: 600,
+    creditName: 'IBM Plex Mono · Google Fonts',
+    creditUrl: catalogUrl('IBM Plex Mono'),
+    why: 'Rotating technical labels 90 degrees anchors wide editorial spreads along a crisp vertical edge.',
+    surface: 'paper',
+    span: '6',
+    composition: {
+      kind: 'side-stack',
+      kicker: 'SIDE-STACK · 90°',
+      headline: 'INDEX / VOL. IV',
+      subline: 'Monospaced caps stay legible when rotated along the outer margin.',
+      meta: 'Side-stack · 600',
     },
   },
 ];
@@ -371,5 +501,43 @@ export const READING_RAIL: readonly ReadingLink[] = [
     title: 'Type Specimen Index',
     url: 'https://fontsinuse.com/search?terms=specimen',
     note: 'Historical and modern foundry specimen sheets cataloged by designer and date.',
+  },
+];
+
+export const ARABIC_READING_RAIL: readonly ReadingLink[] = [
+  {
+    id: 'ar-rail-alreq',
+    source: 'W3C ALREQ',
+    title: 'متطلّبات تخطيط النص العربي والفارسي (ALREQ)',
+    url: 'https://www.w3.org/TR/alreq/',
+    note: 'المرجع التقني المعتمد لقواعد التوجيه من اليمين إلى اليسار، الكشيدة، وضبط الحركات على الويب.',
+  },
+  {
+    id: 'ar-rail-unicode',
+    source: 'Unicode 16.0',
+    title: 'معيار يونيكود — الفصل التاسع: قواعد الوصل العربي',
+    url: 'https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-9/',
+    note: 'توصيف قياسي لأشكال الحروف السياقية ووصلات اللام ألف والتشكيل في البرمجيات.',
+  },
+  {
+    id: 'ar-rail-amiri',
+    source: 'Alif Type',
+    title: 'مشروع خط أميري — خالد حسني',
+    url: 'https://github.com/aliftype/amiri',
+    note: 'توثيق مفتوح المصدر لإحياء حروف النسخ الكلاسيكية المستلهمة من مطبعة بولاق.',
+  },
+  {
+    id: 'ar-rail-noto',
+    source: 'Google Fonts',
+    title: 'عينة Noto Naskh Arabic',
+    url: 'https://fonts.google.com/specimen/Noto+Naskh+Arabic',
+    note: 'مواصفات الخط وترخيصه المفتوح OFL ودعمه للواجهات والمنصّات المتعدّدة.',
+  },
+  {
+    id: 'ar-rail-va-naskh',
+    source: 'V&A Museum',
+    title: 'مصحف عثماني بخط النسخ (O1347948)',
+    url: 'https://collections.vam.ac.uk/item/O1347948',
+    note: 'مخطوطة أصلية من القرن السابع عشر في متحف فيكتوريا وألبرت توثّق نسب النسخ التقليدية.',
   },
 ];
