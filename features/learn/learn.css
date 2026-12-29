@@ -61,6 +61,28 @@
 #learn .lesson-result > .btn { margin-top: 14px; }
 #learn .learn-error { color: #9c2c14; font-size: 13px; line-height: 1.45; }
 #learn .text-button { padding: 4px; border: 0; color: inherit; background: transparent; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+#learn .lesson-sources { margin: 24px 0; padding: 18px 20px; border-inline-start: 2px solid var(--learn-accent); background: rgba(255,255,255,.28); }
+#learn .lesson-sources h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: 0; line-height: 1.5; }
+#learn .lesson-sources ul { margin: 0; padding-inline-start: 20px; }
+#learn .lesson-sources li + li { margin-top: 8px; }
+#learn .lesson-sources a { color: inherit; overflow-wrap: anywhere; text-underline-offset: 3px; }
+#learn .lesson-sources a:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 3px; }
+#learn .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+#learn.learn-ar { font-family: 'Amiri', 'Noto Naskh Arabic', serif; }
+#learn.learn-ar .learn-masthead { margin-inline-start: auto; }
+#learn.learn-ar .learn-masthead h1 { font-size: clamp(42px, 8vw, 88px); letter-spacing: 0; line-height: 1.2; }
+#learn.learn-ar .learn-intro, #learn.learn-ar .lesson-body { line-height: 1.9; }
+#learn.learn-ar .learn-row { grid-template-columns: 32px minmax(0, 1fr) 32px; }
+#learn.learn-ar .learn-arrow { justify-self: start; }
+#learn.learn-ar .lesson-head h1 { letter-spacing: 0; line-height: 1.35; }
+#learn.learn-ar .lesson-card h2 { letter-spacing: 0; line-height: 1.6; }
+#learn.learn-ar .drill-option, #learn.learn-ar .quiz-option { text-align: start; }
+#learn.learn-ar .drill-sample { font-family: 'Amiri', 'Noto Naskh Arabic', serif; direction: rtl; }
+#learn.learn-ar .drill-label, #learn.learn-ar .quiz-option { line-height: 1.7; }
+#learn.learn-ar .lesson-feedback { line-height: 1.9; }
+#learn.learn-ar .lesson-progressline { letter-spacing: 0; text-transform: none; }
+#learn.learn-ar .score-pair > div + div { border-inline-start: 1px solid var(--learn-rule); border-left: 0; padding-inline-start: 22px; }
+#learn.learn-ar .lesson-back { text-decoration: none; }
 
 @media (max-width: 620px) {
   #learn.learn-view { padding-top: 26px; padding-bottom: 64px; }
@@ -74,6 +96,9 @@
   #learn .drill-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; }
   #learn .drill-sample { min-height: 92px; justify-content: flex-start; }
   #learn .drill-label { min-width: 106px; max-width: 145px; border-top: 0; border-left: 1px solid var(--learn-rule); }
+  #learn.learn-ar .drill-label { border-left: 0; border-right: 1px solid var(--learn-rule); }
+  #learn.learn-ar .learn-row { grid-template-columns: 28px minmax(0, 1fr) 18px; }
+  #learn .lesson-progressline { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
