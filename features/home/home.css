@@ -1,4 +1,13 @@
 #home { color: var(--ink); }
+#home.home-ar { font-family: "Amiri", "Noto Naskh Arabic", serif; }
+#home.home-ar .home-headline .kicker,
+#home.home-ar .home-print-top,
+#home.home-ar .home-specimen-label,
+#home.home-ar .home-specimen-foot { letter-spacing: 0; }
+#home.home-ar h1 { font-size: clamp(58px, 7vw, 102px); letter-spacing: 0; line-height: 1.08; }
+#home.home-ar .home-aa { letter-spacing: 0; }
+#home.home-ar .home-print-caption { gap: 16px; }
+#home.home-ar .home-progress-numbers { direction: ltr; }
 #home .home-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; min-height: 390px; padding: 8px 0 42px; }
 #home .home-headline { grid-column: span 8; display: flex; flex-direction: column; justify-content: center; }
 #home .home-headline .kicker { margin: 0 0 26px; }
