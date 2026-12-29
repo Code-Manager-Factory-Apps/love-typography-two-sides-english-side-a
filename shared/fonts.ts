@@ -1,9 +1,17 @@
+import type { Script } from './storage';
+import './fonts.css';
+import amiriUrl from './fonts/Amiri.ttf?url';
+import notoNaskhArabicUrl from './fonts/NotoNaskhArabic.ttf?url';
+import amiriOflUrl from './fonts/Amiri-OFL.txt?url';
+import notoNaskhArabicOflUrl from './fonts/NotoNaskhArabic-OFL.txt?url';
+
 export type FontEntry = {
   id: string;
   name: string;
   weights: number[];
   url: string;
   licenseUrl: string;
+  script?: Script;
 };
 
 export type LoadedFont = {
@@ -23,6 +31,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 600, 700],
     url: 'https://fonts.google.com/specimen/Inter',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   {
     id: 'Source Sans 3',
@@ -30,6 +39,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 600, 700],
     url: 'https://fonts.google.com/specimen/Source+Sans+3',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   {
     id: 'Space Grotesk',
@@ -37,6 +47,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 500, 700],
     url: 'https://fonts.google.com/specimen/Space+Grotesk',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   {
     id: 'Work Sans',
@@ -44,6 +55,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 500, 700],
     url: 'https://fonts.google.com/specimen/Work+Sans',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   // Serif
   {
@@ -52,6 +64,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 600, 700],
     url: 'https://fonts.google.com/specimen/Playfair+Display',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   {
     id: 'Libre Baskerville',
@@ -59,6 +72,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 700],
     url: 'https://fonts.google.com/specimen/Libre+Baskerville',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   {
     id: 'DM Serif Display',
@@ -66,6 +80,7 @@ export const fonts: FontEntry[] = [
     weights: [400],
     url: 'https://fonts.google.com/specimen/DM+Serif+Display',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   {
     id: 'Lora',
@@ -73,6 +88,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 600, 700],
     url: 'https://fonts.google.com/specimen/Lora',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   // Slab Serif
   {
@@ -81,6 +97,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 700],
     url: 'https://fonts.google.com/specimen/Roboto+Slab',
     licenseUrl: APACHE_URL,
+    script: 'en',
   },
   {
     id: 'Arvo',
@@ -88,6 +105,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 700],
     url: 'https://fonts.google.com/specimen/Arvo',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   // Monospace
   {
@@ -96,6 +114,7 @@ export const fonts: FontEntry[] = [
     weights: [400, 600, 700],
     url: 'https://fonts.google.com/specimen/IBM+Plex+Mono',
     licenseUrl: OFL_URL,
+    script: 'en',
   },
   {
     id: 'Space Mono',
@@ -103,8 +122,36 @@ export const fonts: FontEntry[] = [
     weights: [400, 700],
     url: 'https://fonts.google.com/specimen/Space+Mono',
     licenseUrl: OFL_URL,
+    script: 'en',
+  },
+  // Arabic
+  {
+    id: 'Amiri',
+    name: 'Amiri',
+    weights: [400],
+    url: 'https://fonts.google.com/specimen/Amiri',
+    licenseUrl: amiriOflUrl,
+    script: 'ar',
+  },
+  {
+    id: 'Noto Naskh Arabic',
+    name: 'Noto Naskh Arabic',
+    weights: [400],
+    url: 'https://fonts.google.com/specimen/Noto+Naskh+Arabic',
+    licenseUrl: notoNaskhArabicOflUrl,
+    script: 'ar',
   },
 ];
+
+const BUNDLED_FONT_URLS: Record<string, string> = {
+  Amiri: amiriUrl,
+  'Noto Naskh Arabic': notoNaskhArabicUrl,
+};
+
+/** Return catalog and uploaded fonts scoped to the given script side. */
+export function fontsFor(script: Script): FontEntry[] {
+  return fonts.filter((entry) => (entry.script ?? 'en') === script);
+}
 
 const fontCache = new Map<string, Promise<LoadedFont>>();
 let aliasCounter = 0;
@@ -190,20 +237,34 @@ export function loadFont(id: string, weight: number): Promise<LoadedFont> {
   }
 
   const pending = (async (): Promise<LoadedFont> => {
-    const cssUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(id)}:wght@${resolvedWeight}&display=swap`;
-    const cssRes = await fetch(cssUrl);
-    if (!cssRes.ok) {
-      throw new Error(`Failed to fetch stylesheet for "${id}" (${cssRes.status}).`);
-    }
-    const cssText = await cssRes.text();
-    const woff2Url = extractLatinWoff2Url(cssText);
+    const bundledUrl = BUNDLED_FONT_URLS[id];
+    let buffer: ArrayBuffer;
+    let fallbackMime: 'font/woff2' | 'font/otf' | 'font/ttf' = 'font/woff2';
 
-    const fontRes = await fetch(woff2Url);
-    if (!fontRes.ok) {
-      throw new Error(`Failed to fetch WOFF2 binary for "${id}" (${fontRes.status}).`);
+    if (bundledUrl) {
+      const fontRes = await fetch(bundledUrl);
+      if (!fontRes.ok) {
+        throw new Error(`Failed to fetch bundled font for "${id}" (${fontRes.status}).`);
+      }
+      buffer = await fontRes.arrayBuffer();
+      fallbackMime = 'font/ttf';
+    } else {
+      const cssUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(id)}:wght@${resolvedWeight}&display=swap`;
+      const cssRes = await fetch(cssUrl);
+      if (!cssRes.ok) {
+        throw new Error(`Failed to fetch stylesheet for "${id}" (${cssRes.status}).`);
+      }
+      const cssText = await cssRes.text();
+      const woff2Url = extractLatinWoff2Url(cssText);
+
+      const fontRes = await fetch(woff2Url);
+      if (!fontRes.ok) {
+        throw new Error(`Failed to fetch WOFF2 binary for "${id}" (${fontRes.status}).`);
+      }
+      buffer = await fontRes.arrayBuffer();
     }
-    const buffer = await fontRes.arrayBuffer();
-    const mime = detectFontMime(new Uint8Array(buffer)) ?? 'font/woff2';
+
+    const mime = detectFontMime(new Uint8Array(buffer)) ?? fallbackMime;
     const alias = makeSafeAlias(id, resolvedWeight);
     await registerFontFace(alias, buffer, resolvedWeight);
 
@@ -220,7 +281,7 @@ export function loadFont(id: string, weight: number): Promise<LoadedFont> {
   return pending;
 }
 
-export async function uploadFont(f: File): Promise<string> {
+export async function uploadFont(f: File, script: Script = 'en'): Promise<string> {
   if (!f || typeof f.name !== 'string' || typeof f.arrayBuffer !== 'function') {
     throw new TypeError('Invalid font file.');
   }
@@ -254,6 +315,7 @@ export async function uploadFont(f: File): Promise<string> {
     weights: [400],
     url: '',
     licenseUrl: '',
+    script,
   });
 
   return id;
