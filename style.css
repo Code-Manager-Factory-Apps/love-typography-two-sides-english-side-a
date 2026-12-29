@@ -27,7 +27,7 @@ body {
   color: var(--ink);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   overflow-x: clip;
-  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
 }
 
 a {
@@ -150,6 +150,9 @@ textarea {
 
 /* Header & Navigation */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 120;
   border-bottom: 1px solid var(--ink);
   background: var(--paper);
 }
@@ -158,7 +161,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   min-height: 60px;
 }
 
@@ -213,26 +216,15 @@ textarea {
   flex-shrink: 0;
 }
 
-#nav {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-top: 1px solid var(--ink);
-  background: var(--paper);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
+#nav { display: flex; align-items: center; gap: 2px; }
 
 #nav a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 6px 4px;
-  font-size: 11px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -250,6 +242,11 @@ textarea {
   border-top-color: var(--accent);
   color: var(--accent);
 }
+
+.script-switch { display: inline-flex; flex: 0 0 auto; min-height: 44px; border: 1px solid var(--ink); }
+.script-switch button { min-width: 76px; min-height: 44px; padding-inline: 12px; border: 0; background: transparent; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+.script-switch button + button { border-left: 1px solid var(--ink); }
+.script-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 /* Main Content */
 #content {
@@ -404,10 +401,6 @@ dialog#upgrade::backdrop {
 }
 
 @media (min-width: 900px) {
-  body {
-    padding-bottom: 0;
-  }
-
   .wrap {
     padding-inline: 48px;
   }
@@ -421,15 +414,7 @@ dialog#upgrade::backdrop {
     min-height: 68px;
   }
 
-  #nav {
-    position: static;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-top: 0;
-    padding-bottom: 0;
-    background: transparent;
-  }
+  #nav { gap: 6px; }
 
   #nav a {
     min-height: 44px;
@@ -450,6 +435,18 @@ dialog#upgrade::backdrop {
     padding-bottom: 64px;
   }
 }
+
+@media (max-width: 899px) {
+  .site-header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding-block: 8px; }
+  .brand-mark { grid-column: 1; grid-row: 1; font-size: 16px; }
+  #script-switch { grid-column: 2; grid-row: 1; }
+  #nav { grid-column: 1 / -1; grid-row: 2; justify-content: stretch; border-top: 1px solid var(--rule); }
+  #nav a { flex: 1; }
+  .header-actions { display: none; }
+}
+
+html[dir="rtl"] .site-header-inner { direction: rtl; }
+html[dir="rtl"] #script-switch { direction: ltr; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

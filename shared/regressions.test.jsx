@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Learn from '../features/learn/Learn.jsx';
 import { lessons } from '../features/learn/lessons.ts';
+import Home from '../features/home/Home.jsx';
 import Profile from '../features/profile/Profile.jsx';
 import Studio from '../features/studio/Studio.jsx';
 import { paint } from '../features/studio/render.ts';
@@ -27,7 +28,7 @@ beforeEach(() => {
   root = createRoot(find('#root'));
   loadFont.mockResolvedValue({ family: 'typolab-test' });
   ctx = { measureText: text => ({ width: text.length }), fillText: vi.fn() };
-  for (const name of ['save','restore','beginPath','rect','clip','setTransform','fillRect']) ctx[name] = vi.fn();
+  for (const name of ['save','restore','beginPath','rect','clip','setTransform','fillRect','translate','rotate']) ctx[name] = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
 });
 afterEach(() => {
@@ -80,6 +81,24 @@ it('keeps the file picker available on the glyph tab', async () => {
   const click = vi.spyOn(find('.studio-upload input'), 'click');
   act(() => find('.studio-missing-font button').click());
   expect(click).toHaveBeenCalled();
+});
+
+it('renders a localized Arabic landing page with the three pillar destinations and archive', async () => {
+  await render(<Home script="ar" />);
+  expect(find('#home').getAttribute('dir')).toBe('rtl');
+  expect(find('#home-title').textContent).toContain('الطباعة');
+  expect([...document.querySelectorAll('.home-print-title')].map(node => node.textContent)).toEqual(['Learn', 'Practise', 'Research']);
+  expect(find('a[href="#learn"]')).toBeTruthy();
+  expect(find('a[href="#studio"]')).toBeTruthy();
+  expect(find('a[href="#gallery"]')).toBeTruthy();
+  expect(find('a[href="#profile"]')).toBeTruthy();
+});
+
+it('keeps the English landing copy and destinations intact', async () => {
+  await render(<Home script="en" />);
+  expect(find('#home-title').textContent).toContain('Typography');
+  expect(document.querySelectorAll('.home-print')).toHaveLength(3);
+  expect(find('.home-progress-foot').textContent).toContain('Open your archive');
 });
 
 it('draws text even if the font request fails', async () => {

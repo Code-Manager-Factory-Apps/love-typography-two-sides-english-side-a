@@ -1,30 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import './shared/fonts.css';
 import Home from './features/home/Home.jsx';
 import Learn from './features/learn/Learn.jsx';
 import Gallery from './features/gallery/Gallery.jsx';
 import Studio from './features/studio/Studio.jsx';
 import Profile from './features/profile/Profile.jsx';
-import { fonts } from './shared/fonts.ts';
+import { fontsFor } from './shared/fonts.ts';
+import { getScript, setScript, useScript } from './shared/storage.ts';
 import { requestUpgrade } from './shared/entitlements.ts';
 
 const h = React.createElement;
 
 const ROUTES = {
-  home: { label: 'Home', title: 'TypoLab — Typography, learned by doing' },
-  learn: { label: 'Learn', title: 'Learn — TypoLab' },
-  gallery: { label: 'Gallery', title: 'Gallery — TypoLab' },
-  studio: { label: 'Studio', title: 'Studio — TypoLab' },
-  profile: { label: 'Profile', title: 'Profile — TypoLab' },
+  home: { title: 'Love Typography — Typography, learned by doing' },
+  learn: { title: 'Learn — Love Typography' },
+  gallery: { title: 'Research — Love Typography' },
+  studio: { title: 'Practise — Love Typography' },
+  profile: { title: 'Your archive — Love Typography' },
 };
 
 const NAV_ITEMS = [
-  { key: 'home', href: '#home', label: 'Home' },
   { key: 'learn', href: '#learn', label: 'Learn' },
-  { key: 'gallery', href: '#gallery', label: 'Gallery' },
-  { key: 'studio', href: '#studio', label: 'Studio' },
-  { key: 'profile', href: '#profile', label: 'Profile' },
+  { key: 'studio', href: '#studio', label: 'Practise' },
+  { key: 'gallery', href: '#gallery', label: 'Research' },
 ];
 
 function parseHash(rawHash) {
@@ -42,23 +42,24 @@ function parseHash(rawHash) {
   return { route: 'home', param: undefined };
 }
 
-function renderRoute({ route, param }) {
+function renderRoute({ route, param }, script) {
   switch (route) {
     case 'learn':
-      return h(Learn, { key: `learn:${param || ''}`, id: param });
+      return h(Learn, { key: `${script}:learn:${param || ''}`, id: param, script });
     case 'gallery':
-      return h(Gallery, { key: 'gallery' });
+      return h(Gallery, { key: `${script}:gallery`, script });
     case 'studio':
-      return h(Studio, { key: `studio:${param || ''}`, boardId: param });
+      return h(Studio, { key: `${script}:studio:${param || ''}`, boardId: param, script });
     case 'profile':
-      return h(Profile, { key: 'profile' });
+      return h(Profile, { key: `${script}:profile`, script });
     case 'home':
     default:
-      return h(Home, { key: 'home' });
+      return h(Home, { key: `${script}:home`, script });
   }
 }
 
 function App() {
+  const script = useScript();
   const [locationState, setLocationState] = useState(() => parseHash(window.location.hash));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const contentRef = useRef(null);
@@ -66,6 +67,7 @@ function App() {
   const returnFocusRef = useRef(null);
   const badgeRef = useRef(null);
   const isFirstRender = useRef(true);
+  const switchingScript = useRef(false);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -76,9 +78,17 @@ function App() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = script === 'ar' ? 'ar' : 'en';
+    document.documentElement.dir = script === 'ar' ? 'rtl' : 'ltr';
     const meta = ROUTES[locationState.route] || ROUTES.home;
-    document.title = meta.title;
+    document.title = script === 'ar' ? `${meta.title} — الجانب العربي` : meta.title;
+  }, [locationState.route, script]);
 
+  useEffect(() => {
+    if (switchingScript.current) {
+      switchingScript.current = false;
+      return;
+    }
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
@@ -90,6 +100,17 @@ function App() {
     }
     window.scrollTo(0, 0);
   }, [locationState.route, locationState.param]);
+
+  const switchScript = (nextScript) => {
+    if (nextScript === script) return;
+    const route = locationState.route;
+    const hash = route === 'home' ? '#home' : route === 'profile' ? '#profile' : `#${route}`;
+    window.history.replaceState(null, '', hash);
+    switchingScript.current = Boolean(locationState.param);
+    setScript(nextScript);
+    setLocationState({ route, param: undefined });
+    requestAnimationFrame(() => document.querySelector(`[data-script="${nextScript}"]`)?.focus());
+  };
 
   useEffect(() => {
     const onUpgradeRequest = () => {
@@ -131,7 +152,7 @@ function App() {
     }
   };
 
-  const creditedFonts = fonts.filter((entry) => !entry.id.startsWith('local-') && entry.url);
+  const creditedFonts = fontsFor(script).filter((entry) => !entry.id.startsWith('local-') && entry.url);
 
   return h(
     React.Fragment,
@@ -145,13 +166,19 @@ function App() {
         { className: 'wrap site-header-inner' },
         h(
           'a',
-          { className: 'brand-mark', href: '#home', 'aria-label': 'TypoLab home' },
-          'TypoLab',
+          { className: 'brand-mark', href: '#home', 'aria-label': script === 'ar' ? 'Love Typography — الصفحة الرئيسية' : 'Love Typography home' },
+          'Love Typography',
           h('span', null, '.')
         ),
         h(
+          'div',
+          { id: 'script-switch', role: 'group', dir: 'ltr', 'aria-label': 'Choose a script side', className: 'script-switch' },
+          h('button', { type: 'button', 'data-script': 'en', 'aria-pressed': script === 'en', onClick: () => switchScript('en') }, 'English'),
+          h('button', { type: 'button', 'data-script': 'ar', 'aria-pressed': script === 'ar', lang: 'ar', onClick: () => switchScript('ar') }, 'العربية')
+        ),
+        h(
           'nav',
-          { id: 'nav', 'aria-label': 'Primary' },
+          { id: 'nav', 'aria-label': script === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation' },
           NAV_ITEMS.map((item) =>
             h(
               'a',
@@ -160,7 +187,7 @@ function App() {
                 href: item.href,
                 'aria-current': locationState.route === item.key ? 'page' : undefined,
               },
-              item.label
+              script === 'ar' ? ({ learn: 'Learn', studio: 'Practise', gallery: 'Research' })[item.key] : item.label
             )
           )
         ),
@@ -168,15 +195,15 @@ function App() {
           'div',
           { className: 'header-actions' },
           h(
-            'button',
+            'a',
             {
               ref: badgeRef,
-              type: 'button',
               className: 'launch-badge',
-              onClick: () => requestUpgrade(),
+              href: '#studio',
+              onClick: () => {},
             },
             h('span', { className: 'launch-badge-dot', 'aria-hidden': 'true' }),
-            h('span', null, 'Free launch version')
+            h('span', null, script === 'ar' ? 'ابدأ التمرين' : 'Start practising')
           )
         )
       )
@@ -184,7 +211,7 @@ function App() {
     h(
       'main',
       { id: 'content', className: 'wrap', ref: contentRef, tabIndex: -1 },
-      renderRoute(locationState)
+      renderRoute(locationState, script)
     ),
     h(
       'footer',
@@ -195,16 +222,16 @@ function App() {
         h(
           'div',
           { className: 'footer-top' },
-          h('p', { className: 'kicker' }, 'Typeface Credits & Open Licenses'),
+          h('p', { className: 'kicker' }, script === 'ar' ? 'مصادر الخطوط والتراخيص المفتوحة' : 'Typeface credits & open licenses'),
           h(
             'p',
             { className: 'footer-note' },
-            'TypoLab v1 is free and open for learning, inspection, and studio practice. Specimen typefaces are loaded from Google Fonts under open licenses.'
+            script === 'ar' ? 'التعلّم والتجربة متاحان مجانًا. تُعرض الخطوط مع مصادرها وتراخيصها المفتوحة.' : 'Love Typography is free for learning, research, and studio practice. Specimen typefaces are listed with their open licenses.'
           )
         ),
         h(
           'ul',
-          { className: 'footer-fonts', 'aria-label': 'Bundled typefaces and licenses' },
+          { className: 'footer-fonts', 'aria-label': script === 'ar' ? 'الخطوط والتراخيص' : 'Typefaces and licenses' },
           creditedFonts.map((font) => {
             const licenseLabel = font.licenseUrl.toLowerCase().includes('apache')
               ? 'Apache 2.0'
@@ -254,8 +281,8 @@ function App() {
           h(
             'div',
             null,
-            h('p', { className: 'kicker' }, 'Launch edition · v1'),
-            h('h2', { id: 'upgrade-title' }, 'Everything is free right now')
+            h('p', { className: 'kicker' }, script === 'ar' ? 'مساحة تعلّم مفتوحة' : 'Open learning space'),
+            h('h2', { id: 'upgrade-title' }, script === 'ar' ? 'كل أدوات التعلّم متاحة مجانًا' : 'Everything is free to practise')
           ),
           h(
             'button',
@@ -274,15 +301,7 @@ function App() {
           h(
             'p',
             null,
-            'Every lesson, gallery specimen, local font upload, and SVG/PNG export is unlocked during this public v1 launch. Your progress and boards stay in your browser.'
-          ),
-          h('p', null, 'Potential future subscription additions may include:'),
-          h(
-            'ul',
-            { className: 'upgrade-list' },
-            h('li', null, 'Cross-device cloud sync for lesson progress and saved boards'),
-            h('li', null, 'Shared team specimen libraries and critique workspaces'),
-            h('li', null, 'Extended foundry specimen packs and print-ready templates')
+            script === 'ar' ? 'الدروس، والنماذج البحثية، والخطوط المحلية، وتصدير SVG وPNG متاحة لك. يُحفظ تقدّمك وأعمالك في هذا المتصفح.' : 'Lessons, research specimens, local font uploads, and SVG/PNG exports are available to you. Your progress and boards stay in this browser.'
           ),
           h(
             'div',
@@ -290,7 +309,7 @@ function App() {
             h(
               'button',
               { type: 'button', className: 'btn', onClick: closeUpgradeDialog },
-              'Continue free'
+              script === 'ar' ? 'متابعة التعلّم' : 'Continue practising'
             )
           )
         )
@@ -301,5 +320,8 @@ function App() {
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
+  const initialScript = getScript();
+  document.documentElement.lang = initialScript === 'ar' ? 'ar' : 'en';
+  document.documentElement.dir = initialScript === 'ar' ? 'rtl' : 'ltr';
   createRoot(rootElement).render(h(App));
 }
