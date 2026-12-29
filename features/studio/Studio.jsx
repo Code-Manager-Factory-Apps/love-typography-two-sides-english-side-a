@@ -10,6 +10,10 @@ import './studio.css';
 const DEFAULT_PAPER = '#f6f5ef';
 const DEFAULT_INK = '#151513';
 
+function unicodeLabel(text) {
+  return Array.from(text, char => 'U+' + char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ');
+}
+
 function defaultDesignFor(script) {
   if (script === 'ar') {
     return {
@@ -870,8 +874,8 @@ export default function Studio({ script = 'en', boardId }) {
                         </span>
                         <input
                           type="number"
-                          min="-400"
-                          max="400"
+                          min="-800"
+                          max="800"
                           step="1"
                           value={currentOffset.x}
                           onChange={(event) =>
@@ -885,8 +889,8 @@ export default function Studio({ script = 'en', boardId }) {
                         </span>
                         <input
                           type="number"
-                          min="-250"
-                          max="250"
+                          min="-800"
+                          max="800"
                           step="1"
                           value={currentOffset.y}
                           onChange={(event) =>
@@ -900,8 +904,8 @@ export default function Studio({ script = 'en', boardId }) {
                         </span>
                         <input
                           type="number"
-                          min="-180"
-                          max="180"
+                          min="-360"
+                          max="360"
                           step="1"
                           value={currentOffset.rotation}
                           onChange={(event) =>
@@ -1015,7 +1019,7 @@ export default function Studio({ script = 'en', boardId }) {
                     <h2>{glyphName(activeGlyph, script)}</h2>
                   </div>
                   <code>
-                    U+{activeGlyph.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}
+                    <bdi dir="ltr">{unicodeLabel(activeGlyph)}</bdi>
                   </code>
                 </div>
                 <div
@@ -1026,7 +1030,7 @@ export default function Studio({ script = 'en', boardId }) {
                     <button
                       type="button"
                       key={glyph}
-                      aria-label={`Insert ${glyphName(glyph, script)}, U+${glyph.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`}
+                      aria-label={`Insert ${glyphName(glyph, script)}, ${unicodeLabel(glyph)}`}
                       onMouseEnter={() => setActiveGlyph(glyph)}
                       onFocus={() => setActiveGlyph(glyph)}
                       onClick={() => insertGlyph(glyph)}

@@ -5,6 +5,11 @@ import {
 } from './storage';
 import { checkEntitlement, FEATURES } from './entitlements';
 
+// Read the store snapshot synchronously in these non-component tests.
+vi.mock('react', () => ({
+  useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
+}));
+
 const design = {
   text: 'Love Typography', font: 'Inter', weight: 500, size: 48, tracking: 1,
   leading: 1.2, align: 'left' as const, casing: 'none' as const, guides: true,

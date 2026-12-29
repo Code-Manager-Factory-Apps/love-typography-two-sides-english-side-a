@@ -160,7 +160,8 @@ function collectFontPairs(enSpecimens, arSpecimens) {
   return Array.from(map.entries());
 }
 
-const ALL_FONT_PAIRS = collectFontPairs(SPECIMENS, arabicSpecimens);
+const englishPairs = collectFontPairs(SPECIMENS, []);
+const arabicPairs = collectFontPairs([], arabicSpecimens);
 
 function renderSpecimenArt(item, primaryFamily, secondaryFamily) {
   const { composition } = item;
@@ -417,6 +418,7 @@ function renderArabicSpecimenArt(item, primaryFamily) {
 
 export default function Gallery({ script = 'en' }) {
   const isAr = script === 'ar';
+  const fontPairs = isAr ? arabicPairs : englishPairs;
   const copy = COPY[isAr ? 'ar' : 'en'];
   const levelLabels = LEVEL_LABELS[isAr ? 'ar' : 'en'];
   const conceptLabels = CONCEPT_LABELS[isAr ? 'ar' : 'en'];
@@ -429,7 +431,7 @@ export default function Gallery({ script = 'en' }) {
 
   const [faces, setFaces] = useState(() => {
     const initial = {};
-    for (const [key] of ALL_FONT_PAIRS) {
+    for (const [key] of fontPairs) {
       initial[key] = { status: 'loading' };
     }
     return initial;
@@ -469,13 +471,13 @@ export default function Gallery({ script = 'en' }) {
 
   useEffect(() => {
     mountedRef.current = true;
-    for (const [key, pair] of ALL_FONT_PAIRS) {
+    for (const [key, pair] of fontPairs) {
       loadPair(key, pair.id, pair.weight);
     }
     return () => {
       mountedRef.current = false;
     };
-  }, [loadPair]);
+  }, [loadPair, fontPairs]);
 
   useEffect(() => {
     setLevelFilter('All');
@@ -544,8 +546,8 @@ export default function Gallery({ script = 'en' }) {
   }, [levelFilter, conceptFilter, directionFilter, levelLabels, conceptLabels, directionLabels, isAr]);
 
   const failedPairs = useMemo(
-    () => ALL_FONT_PAIRS.filter(([key]) => faces[key]?.status === 'error'),
-    [faces]
+    () => fontPairs.filter(([key]) => faces[key]?.status === 'error'),
+    [faces, fontPairs]
   );
 
   function clearFilters(restoreFocus = false) {

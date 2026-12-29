@@ -60,7 +60,7 @@
   #home .home-hero { grid-template-columns: 1fr 1fr; gap: 14px; min-height: auto; padding: 2px 0 26px; }
   #home .home-headline { grid-column: 1 / -1; min-height: 300px; }
   #home .home-headline .kicker { margin-bottom: 25px; }
-  #home h1 { font-size: clamp(64px, 17vw, 88px); }
+  #home h1 { font-size: min(14vw, 88px); }
   #home .home-deck { margin-top: 21px; }
   #home .home-specimen { grid-column: 1 / -1; min-height: 205px; padding: 13px; }
   #home .home-aa { font-size: 150px; }

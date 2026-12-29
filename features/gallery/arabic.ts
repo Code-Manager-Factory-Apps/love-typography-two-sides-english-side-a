@@ -53,7 +53,7 @@ export const arabicSpecimens: ArabicSpecimen[] = [
   },
   {
     id: 'ar-diwani-chancery',
-    title: 'الديواني الديواني وميلان السطر',
+    title: 'الديواني وميلان السطر',
     sample: 'فِي السَّطْرِ المَائِلِ إِيقَاعٌ مُتَّصِلٌ',
     fontId: 'Amiri',
     creditName: 'Wikipedia · الخط الديواني العثماني',

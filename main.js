@@ -62,6 +62,15 @@ function App() {
   const script = useScript();
   const [locationState, setLocationState] = useState(() => parseHash(window.location.hash));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const headerRef = useRef(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   const contentRef = useRef(null);
   const dialogRef = useRef(null);
   const returnFocusRef = useRef(null);
@@ -160,7 +169,7 @@ function App() {
     h('a', { className: 'skip-link', href: '#content', onClick(event) { event.preventDefault(); contentRef.current?.focus(); } }, 'Skip to content'),
     h(
       'header',
-      { className: 'site-header' },
+      { className: 'site-header', ref: headerRef },
       h(
         'div',
         { className: 'wrap site-header-inner' },

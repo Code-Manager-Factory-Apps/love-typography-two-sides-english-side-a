@@ -31,7 +31,7 @@ export default function Home({ script = 'en' }) {
           <p className="home-deck">{arabic ? 'تأمّل. اختر. لاحظ ما يتغيّر.' : 'Look closer. Make a choice. See what changes.'}</p>
         </div>
         <div className="home-specimen" aria-label={arabic ? 'نموذج حرف عربي وخط الأساس' : 'Aa letterform specimen with baseline and x-height marks'}>
-          <div className="home-specimen-label"><span>{arabic ? 'دراسة حرفية' : 'Type study'}</span><span>01 / 09</span></div>
+          <div className="home-specimen-label"><span>{arabic ? 'دراسة حرفية' : 'Type study'}</span><span>{arabic ? '01 / 06' : '01 / 09'}</span></div>
           <div className="home-aa" aria-hidden="true">{arabic ? 'عَب' : 'Aa'}</div>
           <div className="home-measure" aria-hidden="true"><i /><i /></div>
           <div className="home-specimen-foot"><span>{arabic ? 'اتصال الحروف' : 'Lowercase / capitals'}</span><span>{arabic ? 'خط الأساس · النِّسب' : 'Baseline · x-height'}</span></div>
@@ -43,8 +43,8 @@ export default function Home({ script = 'en' }) {
           <a className={`home-print home-print-${item.name.toLowerCase()}`} href={item.href} key={item.name}>
             <div className="home-print-top"><span>{item.number} / 03</span><span aria-hidden="true">↗</span></div>
             <div className="home-print-art" aria-hidden="true">
-              {item.name === 'Learn' && <><span className="home-hg">{arabic ? 'ب' : 'Hg'}</span><span className="home-art-note">{arabic ? 'نِسب<br />&nbsp;↗' : <>x-height<br />&nbsp;↗</>}</span><span className="home-art-rule" /></>}
-              {item.name === 'Research' && <><span className="home-number-stack">012<br />345<br />678</span><span className="home-contrast">{arabic ? 'نسخ<br />/ كوفي' : <>oldstyle<br />/ lining</>}</span></>}
+              {item.name === 'Learn' && <><span className="home-hg">{arabic ? 'ب' : 'Hg'}</span><span className="home-art-note">{arabic ? <>نِسب<br />&nbsp;↗</> : <>x-height<br />&nbsp;↗</>}</span><span className="home-art-rule" /></>}
+              {item.name === 'Research' && <><span className="home-number-stack">012<br />345<br />678</span><span className="home-contrast">{arabic ? <>نسخ<br />/ كوفي</> : <>oldstyle<br />/ lining</>}</span></>}
               {item.name === 'Practise' && <><span className="home-av">{arabic ? 'خط' : 'AV'}</span><span className="home-caret home-caret-left">⌃</span><span className="home-caret home-caret-right">⌃</span><span className="home-track-rule" /></>}
             </div>
             <div className="home-print-caption"><span className="home-print-title">{item.name}</span><span lang={arabic ? 'ar' : undefined}>{item.eyebrow}</span></div>
@@ -57,7 +57,7 @@ export default function Home({ script = 'en' }) {
         <div className="home-level">
           <div><p className="kicker">{arabic ? 'اختر وتيرتك' : 'Choose your pace'}</p><p className="home-level-copy">{arabic ? 'يتكيّف مسارك مع مستواك.' : 'Your level shapes the lessons you see.'}</p>{error && <p role="alert">{error}</p>}</div>
           <div className="home-level-switch" role="group" aria-label={arabic ? 'مستوى التعلّم' : 'Learning level'}>
-            {LEVELS.map((level) => <button key={level} type="button" aria-pressed={progress.level === level} onClick={() => chooseLevel(level, setError)}>{level}</button>)}
+            {LEVELS.map((level) => <button key={level} type="button" aria-pressed={progress.level === level} onClick={() => chooseLevel(level, setError)}>{arabic ? ({ Beginner: 'مبتدئ', Intermediate: 'متوسط', Expert: 'خبير' })[level] : level}</button>)}
           </div>
         </div>
         <a className="home-progress" href="#profile" aria-label={arabic ? `أرشيفك: ${completed} دروس مكتملة، وسلسلة ${currentStreak} يومًا` : `Your archive: ${completed} lessons completed, ${currentStreak} day streak`}>
